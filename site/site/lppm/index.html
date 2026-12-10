@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mining Licence (LPPM) Tracker</title>
+<meta name="claude:search" content="An interactive checklist and process flow for a Nigerian Licence to Purchase and Possess Minerals (LPPM) application to the Mines Inspectorate Department. Four categories with sub-items, status marks for have, in progress, pending and expired, plus a COMEG registration sub-tracker and a fee calculator.">
+<link rel="stylesheet" href="/site.css">
+<style>
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 10px}
+.sub,.note{color:var(--mu)}.sub{margin:0 0 18px}.note{font-size:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.flow{display:flex;overflow-x:auto;padding-bottom:6px}
+.step{flex:1 0 150px;text-align:center;position:relative;padding:0 6px;cursor:pointer}
+.step:not(:last-child)::after{content:"";position:absolute;top:19px;left:calc(50% + 24px);right:calc(-50% + 24px);height:3px;background:var(--bd)}
+.step.done:not(:last-child)::after{background:var(--ok)}
+.dot{width:40px;height:40px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;border:3px solid var(--bd);background:var(--card);color:var(--mu)}
+.step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.cur .dot{border-color:var(--cur);color:var(--cur);box-shadow:0 0 0 4px var(--curbg)}
+.step b{display:block;font-size:14px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;margin-top:4px;background:var(--bd);color:var(--mu)}
+.step.done .tag{background:var(--okbg);color:var(--ok)}.step.cur .tag{background:var(--curbg);color:var(--cur)}
+.bar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.p-have{background:var(--okbg);color:var(--ok)}.p-prog{background:var(--curbg);color:var(--cur)}.p-pend{background:var(--pebg);color:var(--pe)}.p-exp{background:var(--exbg);color:var(--ex)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gh{font-weight:600;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--bd)}
+.doc{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}
+.doc.in{padding-left:18px}
+.doc .n{flex:1;min-width:0}
+.seg{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--card);color:var(--mu);padding:6px 8px;font-size:12px;cursor:pointer;border-left:1px solid var(--bd)}
+.seg button:first-child{border-left:0}
+.seg .on.have{background:var(--ok);color:#fff}.seg .on.prog{background:var(--cur);color:#fff}.seg .on.pend{background:var(--pe);color:#fff}.seg .on.exp{background:var(--ex);color:#fff}
+.fee{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+.fee label{font-size:12px;color:var(--mu);display:block}
+.fee input{width:100%;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+button.r{margin-top:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
+@media(max-width:560px){.doc{flex-wrap:wrap}.seg{width:100%}.seg button{flex:1}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="/">&larr; Home</a><a href="/ncec/">NCEC</a><a href="/lppm/">LPPM</a></nav>
+<main>
+<h1>Licence to Purchase and Possess Minerals (LPPM)</h1>
+<p class="sub">Mines Inspectorate Department, Ministry of Mines and Steel Development · Regulation 133</p>
+
+<h2 style="margin-top:0">Process flow</h2>
+<div class="card"><div class="flow" id="flow"></div>
+<p class="note" style="margin:8px 0 0">Steps update automatically from the statuses below. The current step is the first category not fully complete.</p></div>
+
+<h2>Overall readiness</h2>
+<div class="card"><div class="bar" id="bar"></div><div class="sum" id="sum"></div></div>
+
+<div id="cats"></div>
+<button class="r" id="reset">Reset all</button>
+</main>
+<script>
+var C=[
+{t:"Required documents",s:"Addressed to the Director, Mines Inspectorate Dept., No. 2 Luanda Crescent, Wuse II, Abuja",g:[{i:[
+["Application letter on company letterhead, stating mineral type(s)"],
+["CAC Certificate of Incorporation"],["CAC Form II"],["CAC Form VII"],
+["Three (3) years Tax Clearance Certificate"],
+["Attestation of non-conviction for a criminal offence","Form is obtained from the Mines Inspectorate Dept."],
+["Banker's guarantee (bank reference letter)","Addressed to the Director, Mines Inspectorate Dept."]]}]},
+{t:"Technically competent person",s:"Mining Engineer or Geoscientist",g:[
+{i:[["Credentials of Mining Engineer or Geoscientist"],["Employment letter of the technical person"],["Acceptance letter from the technical person"]]},
+{h:"COMEG seal of technical person (MD registration)",i:[
+["NMGS registration: completed application form submitted","In progress: finalising and submitting the form","prog"],
+["NMGS membership confirmed"],
+["COMEG individual executive registration"],
+["COMEG seal issued"]]}]},
+{t:"Source of supply",s:"Extant mineral title only",g:[{i:[
+["Letter of introduction/consent from mineral title holder","Small Scale Mining Lease, Mining Lease or Quarry Lease; addressed to the Director"],
+["Copy of the title holder's mineral title","Exploration titles and reconnaissance permits are NOT accepted"]]}]},
+{t:"Payment",s:"Prescribed fee, per mineral",g:[{i:[
+["Payment of prescribed fee (see calculator below)"],["Evidence / receipt of payment"]]}],fee:1}];
+var K=[];C.forEach(function(c,ci){c.g.forEach(function(g,gi){g.i.forEach(function(d,di){K.push([ci,gi,di,d[2]||"pend"])})})});
+var def=function(){return K.map(function(k){return k[3]})};
+var F=[0,0,0,0],S=def();
+try{var r=JSON.parse(localStorage.getItem("lppm1"));if(r&&r.s&&r.s.length==K.length){S=r.s;F=r.f||F}}catch(e){}
+function save(){try{localStorage.setItem("lppm1",JSON.stringify({s:S,f:F}))}catch(e){}}
+function idx(a,b,c){for(var n=0;n<K.length;n++)if(K[n][0]==a&&K[n][1]==b&&K[n][2]==c)return n}
+function render(){
+var tot={have:0,prog:0,pend:0,exp:0},cs=[],cur=-1;
+C.forEach(function(c,ci){var h=0,n=0;K.forEach(function(k,x){if(k[0]==ci){n++;tot[S[x]]++;if(S[x]=="have")h++}});cs.push([h,n]);if(cur<0&&h<n)cur=ci});
+document.getElementById("flow").innerHTML=C.map(function(c,ci){var d=cs[ci][0]==cs[ci][1],cu=ci==cur;
+return '<div class="step '+(d?"done":cu?"cur":"")+'" data-c="'+ci+'"><div class="dot">'+(d?"✓":ci+1)+'</div><b>'+c.t+'</b><span class="tag">'+(d?"Complete":cu?"Current":"Waiting")+' · '+cs[ci][0]+'/'+cs[ci][1]+'</span></div>'}).join("");
+var N=K.length;
+document.getElementById("bar").innerHTML=[["have","ok"],["prog","cur"],["exp","ex"],["pend","pe"]].map(function(p){return '<i style="width:'+tot[p[0]]/N*100+'%;background:var(--'+p[1]+')"></i>'}).join("");
+document.getElementById("sum").innerHTML='<span class="pill p-have">✓ Have '+tot.have+'</span><span class="pill p-prog">◔ In progress '+tot.prog+'</span><span class="pill p-pend">⏳ Pending '+tot.pend+'</span><span class="pill p-exp">⚠ Expired '+tot.exp+'</span>';
+document.getElementById("cats").innerHTML=C.map(function(c,ci){
+var h='<h2>Category '+(ci+1)+' · '+c.t+'</h2><div class="card"><div class="ch"><span class="note">'+c.s+'</span><span class="pill p-have">'+cs[ci][0]+'/'+cs[ci][1]+'</span></div>';
+c.g.forEach(function(g,gi){
+if(g.h)h+='<div class="gh">'+g.h+'</div>';
+g.i.forEach(function(d,di){var x=idx(ci,gi,di),s=S[x];
+function b(k,l){return '<button class="'+k+(s==k?" on":"")+'" data-x="'+x+'" data-k="'+k+'">'+l+'</button>'}
+h+='<div class="doc'+(g.h?" in":"")+'"><div class="n">'+d[0]+(d[1]?'<div class="note">'+d[1]+'</div>':'')+'</div><div class="seg">'+b("have","Have")+b("prog","In progress")+b("pend","Pending")+b("exp","Expired")+'</div></div>'});
+});
+if(c.fee){var L=["Non-metallic (₦100,000)","Metallic (₦100,000)","Gemstones (₦200,000)","Precious metals (₦200,000)"],P=[1e5,1e5,2e5,2e5],T=0;
+F.forEach(function(v,i){T+=v*P[i]});
+h+='<div class="gh">Fee calculator: number of minerals applied for</div><div class="fee">'+L.map(function(l,i){return '<div><label>'+l+'</label><input type="number" min="0" value="'+F[i]+'" data-f="'+i+'"></div>'}).join("")+'</div><p style="margin:10px 0 0"><b>Total fee: ₦'+T.toLocaleString("en-NG")+'</b></p>'}
+return h+'</div>'}).join("");
+}
+document.addEventListener("click",function(e){
+var b=e.target.closest(".seg button");if(b){S[+b.dataset.x]=b.dataset.k;save();render();return}
+if(e.target.id=="reset"){S=def();F=[0,0,0,0];save();render()}
+var s=e.target.closest(".step");if(s){var ch=document.querySelectorAll("#cats h2")[+s.dataset.c];if(ch)ch.scrollIntoView({behavior:"smooth"})}
+});
+document.addEventListener("change",function(e){var i=e.target.dataset.f;if(i!=null){F[+i]=Math.max(0,+e.target.value||0);save();render()}});
+render();
+</script>
+</body>
+</html>
