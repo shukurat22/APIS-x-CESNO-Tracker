@@ -1,8 +1,16 @@
 // Shared tracker storage. Needs env vars: TEAM_PASSWORD, and Upstash Redis REST
 // credentials (KV_REST_API_URL / KV_REST_API_TOKEN, added by the Vercel integration).
 const crypto = require("crypto");
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Finds the Redis REST credentials even when Vercel added a custom prefix
+// (for example APISX_CESNO_KV_REST_API_URL).
+function findEnv(patterns) {
+  for (const re of patterns) {
+    const k = Object.keys(process.env).find((n) => re.test(n) && process.env[n]);
+    if (k) return process.env[k];
+  }
+}
+const URL_ = findEnv([/^KV_REST_API_URL$/, /REST_API_URL$/, /UPSTASH_REDIS_REST_URL$/]);
+const TOKEN = findEnv([/^KV_REST_API_TOKEN$/, /REST_API_TOKEN$/, /UPSTASH_REDIS_REST_TOKEN$/]);
 
 async function redis(cmd) {
   const r = await fetch(URL_, {
